@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Clock App - Modern Time & Date</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --primary-color: #00D4FF;
+  --primary-light: rgba(0, 212, 255, 0.1);
+  --primary-dark: #0099BB;
+  --dark-bg: #0a0e27;
+  --dark-bg-secondary: #151931;
+  --dark-text: #e4e6eb;
+  --dark-text-muted: #a0a5b1;
+  --light-bg: #f8f9fa;
+  --light-bg-secondary: #ffffff;
+  --light-text: #1a1a1a;
+  --light-text-muted: #666666;
+  --spacing: 1rem;
+  --transition-speed: 0.3s;
+  --border-radius: 15px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+body.light-mode {
+  --bg: var(--light-bg);
+  --bg-secondary: var(--light-bg-secondary);
+  --text: var(--light-text);
+  --text-muted: var(--light-text-muted);
+  --card-bg: rgba(255, 255, 255, 0.8);
+  --input-bg: rgba(0, 0, 0, 0.05);
+  --border-color: rgba(0, 0, 0, 0.1);
+}:root {
+  --bg: var(--dark-bg);
+  --bg-secondary: var(--dark-bg-secondary);
+  --text: var(--dark-text);
+  --text-muted: var(--dark-text-muted);
+  --card-bg: rgba(255, 255, 255, 0.05);
+  --input-bg: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.1);
+}* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color var(--transition-speed) ease,
+              color var(--transition-speed) ease;
+  min-height: 100vh;
+  overflow-x: hidden;
+}body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(255, 20, 147, 0.1) 0%, transparent 50%);
+  animation: gradientShift 15s ease infinite;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity var(--transition-speed) ease;
+}
+
+body.bg-disabled::before {
+  opacity: 0;
+}
+
+@keyframes gradientShift {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(30px, 30px);
+  }
+}.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: rgba(10, 14, 39, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 1000;
+  transition: background-color var(--transition-speed) ease;
+}
+
+body.light-mode .navbar {
+  background-color: rgba(248, 249, 250, 0.95);
+}
+
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.logo-icon {
+  font-size: 1.8rem;
+}
+
+.logo-text {
+  letter-spacing: 1px;
+}.nav-links {
+  display: none;
+  list-style: none;
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 769px) {
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    transition: all 0.3s ease;
+  }
+}
+
+.nav-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  transition: color var(--transition-speed) ease,
+              background-color var(--transition-speed) ease;
+  cursor: pointer;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--primary-color);
+  background-color: var(--primary-light);
+}.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 6px;
+}
+
+.hamburger span {
+  width: 25px;
+  height: 3px;
+  background-color: var(--text);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}.navbar-toggle {
+  display: flex;
+  align-items: center;
+}
+
+.theme-toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 0.5rem;
+  transition: transform var(--transition-speed) ease,
+              color var(--transition-speed) ease;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.1) rotate(20deg);
+}
+
+.theme-icon {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle-btn:active .theme-icon {
+  transform: rotate(-20deg);
+}.theme-section {
+  margin-top: 80px;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.theme-section h3 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
+.color-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.color-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform var(--transition-speed) ease,
+              box-shadow var(--transition-speed) ease,
+              border-color var(--transition-speed) ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.color-btn:hover {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-md);
+}
+
+.color-btn.active {
+  border-color: var(--text);
+  transform: scale(1.15);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}.main-content {
+  padding: 3rem 0;
+  min-height: calc(100vh - 80px);
+}
+
+/* Control Panel */
+.control-panel {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch input {
+  display: none;
+}
+
+.toggle-slider {
+  width: 50px;
+  height: 28px;
+  background-color: rgba(0, 212, 255, 0.3);
+  border-radius: 14px;
+  position: relative;
+  transition: background-color var(--transition-speed) ease;
+}
+
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background-color: white;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: left var(--transition-speed) ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--primary-color);
+}
+
+.toggle-switch input:checked + .toggle-slider::after {
+  left: 24px;
+}
+
+.toggle-label {
+  font-weight: 500;
+  color: var(--text);
+}.clock-container {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 3rem 2rem;
+  margin: 2rem 0;
+  box-shadow: var(--shadow-lg);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  animation: fadeIn 0.5s ease-in-out;
+  backdrop-filter: blur(10px);
+  transition: all var(--transition-speed) ease;
+}
+
+.clock-container.active {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}.digital-display {
+  text-align: center;
+}
+
+.time-display {
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--primary-color);
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+  font-family: 'Orbitron', monospace;
+}
+
+.timezone-display {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  font-weight: 500;
+}.analog-clock {
+  justify-content: center;
+}
+
+.analog-svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+}
+
+.clock-face {
+  fill: var(--bg-secondary);
+  stroke: var(--primary-color);
+  stroke-width: 2;
+}
+
+.hour-markers .marker {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.center-dot {
+  fill: var(--primary-color);
+  filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.6));
+}
+
+.hand {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hour-hand {
+  stroke: var(--primary-color);
+  stroke-width: 6;
+}
+
+.minute-hand {
+  stroke: rgba(0, 212, 255, 0.7);
+  stroke-width: 4;
+}
+
+.second-hand {
+  stroke: #ff1493;
+  stroke-width: 2;
+  animation: smoothSecondHand 1s steps(1) infinite;
+}
+
+@keyframes smoothSecondHand {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}.minimal-display {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(255, 20, 147, 0.2));
+  padding: 3rem 5rem;
+  border-radius: var(--border-radius);
+  border: 2px solid var(--primary-color);
+}
+
+.minimal-time {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+}.neon-display {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 3rem 4rem;
+  border-radius: var(--border-radius);
+  border: 3px solid var(--primary-color);
+}
+
+.neon-time {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--primary-color);
+  text-shadow: 0 0 10px var(--primary-color),
+               0 0 20px var(--primary-color),
+               0 0 30px rgba(0, 212, 255, 0.5);
+  font-family: 'Orbitron', monospace;
+  animation: neonFlicker 2s infinite;
+}
+
+.neon-date {
+  color: var(--primary-color);
+  text-shadow: 0 0 10px var(--primary-color);
+}
+
+@keyframes neonFlicker {
+  0%, 100% {
+    text-shadow: 0 0 10px var(--primary-color),
+                 0 0 20px var(--primary-color),
+                 0 0 30px rgba(0, 212, 255, 0.5);
+  }
+  50% {
+    text-shadow: 0 0 5px var(--primary-color),
+                 0 0 10px var(--primary-color),
+                 0 0 20px rgba(0, 212, 255, 0.3);
+  }
+}.glass-display {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--border-radius);
+  padding: 3rem 4rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.glass-time {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+}
+
+.glass-date {
+  color: var(--text-muted);
+}.date-display {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: center;
+}.info-section {
+  margin: 2rem 0;
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1.5rem 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  min-width: 200px;
+}
+
+.info-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.info-value {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  font-weight: 600;
+  font-family: 'Orbitron', monospace;
+}.features-container {
+  margin: 3rem 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.feature-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.feature-tab {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 3px solid transparent;
+  transition: all var(--transition-speed) ease;
+}
+
+.feature-tab:hover {
+  color: var(--text);
+}
+
+.feature-tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+.feature-content {
+  display: none;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.feature-content.active {
+  display: block;
+}
+
+.feature-content h3 {
+  margin-bottom: 1.5rem;
+  color: var(--text);
+  font-size: 1.25rem;
+}.alarm-input-group {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.input-field {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border-color);
+  border-radius: calc(var(--border-radius) / 2);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 1rem;
+  transition: all var(--transition-speed) ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: calc(var(--border-radius) / 2);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.6);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
+}
+
+.btn-secondary:hover {
+  background: var(--primary-light);
+}
+
+.alarm-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.alarm-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--border-radius) / 2);
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.alarm-time {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+}
+
+.alarm-status {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.delete-alarm {
+  background: #ff1493;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition-speed) ease;
+}
+
+.delete-alarm:hover {
+  background: #ff1493cc;
+}.stopwatch-display {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  text-align: center;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: var(--input-bg);
+  border-radius: var(--border-radius);
+  letter-spacing: 2px;
+}
+
+.stopwatch-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}.timer-input-group {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.timer-input-group .input-field {
+  width: 120px;
+  text-align: center;
+}
+
+.timer-display {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  text-align: center;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: var(--input-bg);
+  border-radius: var(--border-radius);
+  letter-spacing: 2px;
+}.world-clock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.world-clock-item {
+  background: var(--bg-secondary);
+  border: 2px solid var(--primary-color);
+  border-radius: var(--border-radius);
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-speed) ease;
+}
+
+.world-clock-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+}
+
+.world-city {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+
+.world-time {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 1px;
+}.footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  padding: 2rem 0;
+  margin-top: 3rem;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.footer-text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-align: center;
+  flex: 1;
+  min-width: 200px;
+}
+
+.social-links {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+}
+
+.social-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--primary-light);
+  border: 2px solid var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all var(--transition-speed) ease;
+}
+
+.social-icon:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: scale(1.1);
+}
+@media (max-width: 768px) {
+  .hamburger {
+    display: flex !important;
+    order: 2;
+  }
+
+  .navbar-container {
+    padding: 0.75rem 1rem;
+  }
+
+  .logo {
+    order: 1;
+    flex: 1;
+  }
+
+  .navbar-toggle {
+    order: 3;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--bg-secondary);
+    flex-direction: column;
+    padding: 0;
+    display: none;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    border-bottom: 1px solid var(--border-color);
+    z-index: 999;
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .nav-link {
+    padding: 1rem 1.5rem;
+    width: 100%;
+    text-align: left;
+    border-radius: 0;
+    font-size: 0.95rem;
+  }
+
+  .hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(8px, 8px);
+  }
+
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+  }
+
+  .main-content {
+    margin-top: 70px;
+    padding: 1rem 0;
+  }
+
+  .container {
+    padding: 0 1.5rem;
+  }
+
+  .theme-section {
+    padding: 1.5rem 0;
+    margin-top: 10px;
+  }
+
+  .theme-section h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .color-buttons {
+    gap: 0.75rem;
+    justify-content: center;
+  }
+
+  .color-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .control-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+  }
+
+  .controls-group {
+    width: 100%;
+  }
+
+  .toggle-switch {
+    justify-content: space-between;
+  }
+
+  .clock-container {
+    padding: 2rem 1.5rem;
+    margin: 1.5rem 0;
+    min-height: 300px;
+  }
+
+  .time-display {
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .digital-display {
+    gap: 1rem;
+  }
+
+  .timezone-display {
+    font-size: 0.95rem;
+  }
+
+  .date-display {
+    font-size: 0.95rem;
+  }
+
+  .analog-svg {
+    max-width: 300px;
+    height: auto;
+  }
+
+  .minimal-time {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .neon-time {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .glass-time {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .info-section {
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .info-card {
+    min-width: 160px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .features-container {
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .feature-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 1.5rem;
+  }
+
+  .feature-tab {
+    white-space: nowrap;
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    border-bottom: 3px solid transparent;
+    border-left: none;
+  }
+
+  .feature-tab.active {
+    border-bottom-color: var(--primary-color);
+  }
+
+  .alarm-input-group {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .alarm-input-group .input-field {
+    width: 100%;
+  }
+
+  .alarm-input-group .btn {
+    width: 100%;
+  }
+
+  .input-field {
+    padding: 0.75rem;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+    min-height: 44px;
+    min-width: 120px;
+  }
+
+  .alarm-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .alarm-time {
+    font-size: 1.1rem;
+    min-width: 60px;
+  }
+
+  .alarm-status {
+    flex: 1;
+  }
+
+  .delete-alarm {
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .stopwatch-display {
+    font-size: clamp(2rem, 5vw, 3rem);
+    padding: 1.5rem;
+  }
+
+  .stopwatch-buttons {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .stopwatch-buttons .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .timer-input-group {
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .timer-input-group .input-field {
+    flex: 0 1 calc(50% - 0.375rem);
+    min-width: 100px;
+  }
+
+  .timer-display {
+    font-size: clamp(2rem, 5vw, 3rem);
+    padding: 1.5rem;
+  }
+
+  .world-clock-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .world-clock-item {
+    padding: 1.5rem;
+    min-height: 120px;
+  }
+
+  .footer {
+    padding: 1.5rem 0;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .footer-text {
+    font-size: 0.85rem;
+  }
+
+  .social-links {
+    gap: 1rem;
+  }
+
+  .social-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .navbar-container {
+    padding: 0.6rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .logo {
+    font-size: 1.2rem;
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .hamburger span {
+    width: 22px;
+    height: 2.5px;
+  }
+
+  .theme-toggle-btn {
+    font-size: 1.25rem;
+    padding: 0.4rem;
+  }
+
+  .theme-section {
+    padding: 1.25rem 0;
+  }
+
+  .theme-section h3 {
+    font-size: 1rem;
+  }
+
+  .color-buttons {
+    gap: 0.5rem;
+  }
+
+  .color-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .main-content {
+    margin-top: 60px;
+    padding: 0.75rem 0;
+  }
+
+  .control-panel {
+    padding: 0.75rem;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-panel label {
+    font-size: 0.85rem;
+  }
+
+  .toggle-label {
+    font-size: 0.85rem;
+  }
+
+  .clock-container {
+    padding: 1.5rem 1rem;
+    margin: 1rem 0;
+    min-height: auto;
+  }
+
+  .time-display {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .minimal-time {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+
+  .neon-time {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+
+  .glass-time {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+
+  .analog-svg {
+    max-width: 250px;
+  }
+
+  .timezone-display {
+    font-size: 0.85rem;
+  }
+
+  .date-display {
+    font-size: 0.85rem;
+  }
+
+  .info-section {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+
+  .info-card {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .info-label {
+    font-size: 0.8rem;
+  }
+
+  .info-value {
+    font-size: 1.25rem;
+  }
+
+  .features-container {
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+
+  .feature-tabs {
+    gap: 0.25rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .feature-tab {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .feature-content h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .alarm-input-group {
+    gap: 0.5rem;
+  }
+
+  .input-field {
+    padding: 0.6rem;
+    font-size: 0.95rem;
+    min-height: 40px;
+  }
+
+  .btn {
+    padding: 0.6rem 1.25rem;
+    font-size: 0.85rem;
+    min-height: 40px;
+  }
+
+  .alarm-item {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .alarm-time {
+    font-size: 1rem;
+  }
+
+  .delete-alarm {
+    min-height: 36px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .stopwatch-display {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    padding: 1.25rem;
+  }
+
+  .stopwatch-buttons {
+    gap: 0.5rem;
+  }
+
+  .stopwatch-buttons .btn {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .timer-input-group {
+    gap: 0.5rem;
+  }
+
+  .timer-input-group .input-field {
+    flex: 0 1 calc(50% - 0.25rem);
+    min-width: 80px;
+  }
+
+  .timer-display {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    padding: 1.25rem;
+  }
+
+  .world-clock-item {
+    padding: 1.25rem;
+    min-height: 110px;
+  }
+
+  .world-city {
+    font-size: 1rem;
+  }
+
+  .world-time {
+    font-size: 1.5rem;
+  }
+
+  .footer {
+    padding: 1.25rem 0;
+  }
+
+  .footer-content {
+    gap: 1rem;
+  }
+
+  .footer-text {
+    font-size: 0.8rem;
+  }
+
+  .social-links {
+    gap: 0.75rem;
+  }
+
+  .social-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 320px) {
+  html {
+    font-size: 12px;
+  }
+
+  .container {
+    padding: 0 0.75rem;
+  }
+
+  .navbar-container {
+    padding: 0.5rem 0.5rem;
+  }
+
+  .clock-container {
+    padding: 1.25rem 0.75rem;
+    margin: 0.75rem 0;
+  }
+
+  .time-display {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .control-panel {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .features-container {
+    padding: 0.75rem;
+  }
+
+  .feature-tabs {
+    margin-bottom: 1rem;
+  }
+
+  .feature-content h3 {
+    font-size: 1rem;
+  }
+}
+  </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <span class="logo-icon">⏰</span>
+                <span class="logo-text">Smart Clock App</span>
+            </div>
+
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" data-clock="digital" class="nav-link active">Digital</a></li>
+                <li><a href="#" data-clock="analog" class="nav-link">Analog</a></li>
+                <li><a href="#" data-clock="minimal" class="nav-link">Minimal</a></li>
+                <li><a href="#" data-clock="neon" class="nav-link">Neon</a></li>
+                <li><a href="#" data-clock="glass" class="nav-link">Glassmorphism</a></li>
+            </ul>
+
+            <div class="navbar-toggle">
+                <button class="theme-toggle-btn" id="navbarThemeToggle" title="Toggle Dark/Light Mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="theme-section">
+        <div class="container">
+            <h3>Choose Theme Color</h3>
+            <div class="color-buttons">
+                <button class="color-btn" data-color="#FF6B6B" style="background-color: #FF6B6B;" title="Red"></button>
+                <button class="color-btn" data-color="#4ECDC4" style="background-color: #4ECDC4;" title="Teal"></button>
+                <button class="color-btn" data-color="#45B7D1" style="background-color: #45B7D1;" title="Blue"></button>
+                <button class="color-btn" data-color="#FFA502" style="background-color: #FFA502;" title="Orange"></button>
+                <button class="color-btn" data-color="#9B59B6" style="background-color: #9B59B6;" title="Purple"></button>
+                <button class="color-btn" data-color="#1ABC9C" style="background-color: #1ABC9C;" title="Green"></button>
+                <button class="color-btn" data-color="#E74C3C" style="background-color: #E74C3C;" title="Crimson"></button>
+                <button class="color-btn active" data-color="#00D4FF" style="background-color: #00D4FF;" title="Cyan"></button>
+            </div>
+        </div>
+    </section>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="control-panel">
+                <div class="controls-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="formatToggle">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">24H Format</span>
+                    </label>
+                </div>
+
+                <div class="controls-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Dark Mode</span>
+                    </label>
+                </div>
+
+                <div class="controls-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="animatedBgToggle" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Animated BG</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="clock-container digital-clock active" id="digitalClock">
+                <div class="digital-display">
+                    <div class="time-display" id="digitalTime">00:00:00</div>
+                    <div class="timezone-display" id="timezoneDisplay">UTC+00:00</div>
+                </div>
+                <div class="date-display" id="dateDisplay">Monday, January 1, 2026</div>
+            </div>
+
+            <div class="clock-container analog-clock" id="analogClock">
+                <svg viewBox="0 0 200 200" class="analog-svg">
+                    <circle cx="100" cy="100" r="95" class="clock-face"/>
+                    <g class="hour-markers">
+                        <line x1="100" y1="10" x2="100" y2="25" class="marker major"/>
+                        <line x1="160.35" y1="16.35" x2="151.24" y2="29.27" class="marker major"/>
+                        <line x1="188.66" y1="50" x2="175.74" y2="59.11" class="marker major"/>
+                        <line x1="190" y1="100" x2="175" y2="100" class="marker major"/>
+                        <line x1="188.66" y1="150" x2="175.74" y2="140.89" class="marker major"/>
+                        <line x1="160.35" y1="183.65" x2="151.24" y2="170.73" class="marker major"/>
+                        <line x1="100" y1="190" x2="100" y2="175" class="marker major"/>
+                        <line x1="39.65" y1="183.65" x2="48.76" y2="170.73" class="marker major"/>
+                        <line x1="11.34" y1="150" x2="24.26" y2="140.89" class="marker major"/>
+                        <line x1="10" y1="100" x2="25" y2="100" class="marker major"/>
+                        <line x1="11.34" y1="50" x2="24.26" y2="59.11" class="marker major"/>
+                        <line x1="39.65" y1="16.35" x2="48.76" y2="29.27" class="marker major"/>
+                    </g>
+
+                    <circle cx="100" cy="100" r="5" class="center-dot"/>
+
+                    <line x1="100" y1="100" x2="100" y2="50" class="hand hour-hand" id="hourHand"/>
+
+                    <line x1="100" y1="100" x2="100" y2="30" class="hand minute-hand" id="minuteHand"/>
+
+                    <line x1="100" y1="100" x2="100" y2="20" class="hand second-hand" id="secondHand"/>
+                </svg>
+                <div class="date-display" id="dateDisplayAnalog">Monday, January 1, 2026</div>
+            </div>
+
+            <div class="clock-container minimal-clock" id="minimalClock">
+                <div class="minimal-display">
+                    <div class="minimal-time" id="minimalTime">00:00</div>
+                </div>
+                <div class="date-display" id="dateDisplayMinimal">Monday, January 1, 2026</div>
+            </div>
+
+            <div class="clock-container neon-clock" id="neonClock">
+                <div class="neon-display">
+                    <div class="neon-time" id="neonTime">00:00:00</div>
+                </div>
+                <div class="neon-date" id="dateDisplayNeon">Monday, January 1, 2026</div>
+            </div>
+
+            <div class="clock-container glass-clock" id="glassClock">
+                <div class="glass-display">
+                    <div class="glass-time" id="glassTime">00:00:00</div>
+                </div>
+                <div class="glass-date" id="dateDisplayGlass">Monday, January 1, 2026</div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-card">
+                    <div class="info-label">Your Timezone</div>
+                    <div class="info-value" id="timezoneInfo">UTC+00:00</div>
+                </div>
+            </div>
+
+            <div class="features-container">
+                <div class="feature-tabs">
+                    <button class="feature-tab active" data-feature="alarm">⏲️ Alarm</button>
+                    <button class="feature-tab" data-feature="stopwatch">⏱️ Stopwatch</button>
+                    <button class="feature-tab" data-feature="timer">⏳ Timer</button>
+                    <button class="feature-tab" data-feature="world">🌍 World Clock</button>
+                </div>
+
+                <div class="feature-content alarm-content active" id="alarmContent">
+                    <h3>Set Alarm</h3>
+                    <div class="alarm-input-group">
+                        <input type="time" id="alarmTime" class="input-field">
+                        <button class="btn btn-primary" id="setAlarmBtn">Set Alarm</button>
+                    </div>
+                    <div class="alarm-list" id="alarmList"></div>
+                </div>
+
+                <div class="feature-content stopwatch-content" id="stopwatchContent">
+                    <h3>Stopwatch</h3>
+                    <div class="stopwatch-display" id="stopwatchDisplay">00:00:00</div>
+                    <div class="stopwatch-buttons">
+                        <button class="btn btn-primary" id="startStopBtn">Start</button>
+                        <button class="btn btn-secondary" id="resetStopwatchBtn">Reset</button>
+                    </div>
+                </div>
+
+                <div class="feature-content timer-content" id="timerContent">
+                    <h3>Countdown Timer</h3>
+                    <div class="timer-input-group">
+                        <input type="number" id="minutesInput" placeholder="Minutes" class="input-field" min="0" max="59">
+                        <input type="number" id="secondsInput" placeholder="Seconds" class="input-field" min="0" max="59">
+                        <button class="btn btn-primary" id="startTimerBtn">Start</button>
+                    </div>
+                    <div class="timer-display" id="timerDisplay">00:00</div>
+                </div>
+
+                <div class="feature-content world-content" id="worldContent">
+                    <h3>World Clock</h3>
+                    <div class="world-clock-grid">
+                        <div class="world-clock-item" data-timezone="America/New_York">
+                            <div class="world-city">New York</div>
+                            <div class="world-time">00:00:00</div>
+                        </div>
+                        <div class="world-clock-item" data-timezone="Europe/London">
+                            <div class="world-city">London</div>
+                            <div class="world-time">00:00:00</div>
+                        </div>
+                        <div class="world-clock-item" data-timezone="Asia/Tokyo">
+                            <div class="world-city">Tokyo</div>
+                            <div class="world-time">00:00:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2026 Smart Clock App | Designed with HTML, CSS & JavaScript</p>
+                <div class="social-links">
+                    <a href="#" class="social-icon" title="Facebook">f</a>
+                    <a href="#" class="social-icon" title="Twitter">𝕏</a>
+                    <a href="#" class="social-icon" title="Instagram">📷</a>
+                    <a href="#" class="social-icon" title="LinkedIn">in</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script>
+const state = {
+  currentClock: 'digital',
+  use24Hour: false,
+  darkMode: true,
+  animatedBg: true,
+  currentColor: '#00D4FF',
+  alarms: [],
+  stopwatchRunning: false,
+  stopwatchTime: 0,
+  timerRunning: false,
+  timerTime: 0,
+};
+
+function updateClocks() {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const seconds = now.getSeconds().toString().padStart(2, '0');
+  
+  const displayHours = state.use24Hour 
+    ? hours.toString().padStart(2, '0')
+    : ((hours % 12) || 12).toString().padStart(2, '0');
+  
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const offset = getTimezoneOffset(now);
+  
+  const dateString = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  
+  document.getElementById('digitalTime').textContent = `${displayHours}:${minutes}:${seconds}`;
+  document.getElementById('timezoneDisplay').textContent = offset;
+  document.getElementById('dateDisplay').textContent = dateString;
+  
+  updateAnalogClock(hours, minutes, seconds);
+  document.getElementById('dateDisplayAnalog').textContent = dateString;
+  
+  document.getElementById('minimalTime').textContent = `${displayHours}:${minutes}`;
+  document.getElementById('dateDisplayMinimal').textContent = dateString;
+  
+  document.getElementById('neonTime').textContent = `${displayHours}:${minutes}:${seconds}`;
+  document.getElementById('dateDisplayNeon').textContent = dateString;
+  
+  document.getElementById('glassTime').textContent = `${displayHours}:${minutes}:${seconds}`;
+  document.getElementById('dateDisplayGlass').textContent = dateString;
+  
+  document.getElementById('timezoneInfo').textContent = offset;
+  
+  checkAlarms(hours, minutes);
+  
+  updateWorldClocks();
+}
+
+function updateAnalogClock(hours, minutes, seconds) {
+  const secondHand = document.getElementById('secondHand');
+  const minuteHand = document.getElementById('minuteHand');
+  const hourHand = document.getElementById('hourHand');
+  
+  const secondDeg = (seconds * 6) % 360;
+  const minuteDeg = (minutes * 6 + seconds * 0.1) % 360;
+  const hourDeg = ((hours % 12) * 30 + minutes * 0.5) % 360;
+  
+  secondHand.setAttribute('transform', `rotate(${secondDeg} 100 100)`);
+  minuteHand.setAttribute('transform', `rotate(${minuteDeg} 100 100)`);
+  hourHand.setAttribute('transform', `rotate(${hourDeg} 100 100)`);
+}
+
+function getTimezoneOffset(date) {
+  const offset = -date.getTimezoneOffset();
+  const hours = Math.floor(Math.abs(offset) / 60);
+  const minutes = Math.abs(offset) % 60;
+  const sign = offset >= 0 ? '+' : '-';
+  return `UTC${sign}${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+}
+
+function switchClock(clockType) {
+  document.querySelectorAll('.clock-container').forEach(clock => {
+    clock.classList.remove('active');
+  });
+  
+  document.getElementById(`${clockType}Clock`).classList.add('active');
+  
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  document.querySelector(`[data-clock="${clockType}"]`).classList.add('active');
+  
+  state.currentClock = clockType;
+  localStorage.setItem('lastClock', clockType);
+}
+
+function initClockNavigation() {
+  document.querySelectorAll('[data-clock]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchClock(link.dataset.clock);
+    });
+  });
+}
+
+function changeThemeColor(color) {
+  state.currentColor = color;
+  document.documentElement.style.setProperty('--primary-color', color);
+  
+  const darkColor = adjustBrightness(color, -30);
+  document.documentElement.style.setProperty('--primary-dark', darkColor);
+  
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  document.querySelector(`[data-color="${color}"]`).classList.add('active');
+  
+  localStorage.setItem('themeColor', color);
+}
+
+function adjustBrightness(color, percent) {
+  const rgb = parseInt(color.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (rgb >> 16) + percent));
+  const g = Math.max(0, Math.min(255, ((rgb >> 8) & 0xff) + percent));
+  const b = Math.max(0, Math.min(255, (rgb & 0xff) + percent));
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
+function initColorButtons() {
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      changeThemeColor(btn.dataset.color);
+    });
+  });
+}
+
+function toggleDarkMode(isDark) {
+  state.darkMode = isDark;
+  document.body.classList.toggle('light-mode', !isDark);
+  localStorage.setItem('darkMode', isDark);
+}
+
+function initDarkModeToggle() {
+  const toggle = document.getElementById('darkModeToggle');
+  const navbarToggle = document.getElementById('navbarThemeToggle');
+  
+  toggle.addEventListener('change', (e) => {
+    toggleDarkMode(e.target.checked);
+    updateThemeIcon();
+  });
+  
+  // Add navbar theme toggle
+  // Add navbar theme toggle
+  navbarToggle.addEventListener('click', () => {
+    const newState = !state.darkMode;
+    state.darkMode = newState;
+    toggle.checked = newState;
+    toggleDarkMode(newState);
+    updateThemeIcon();
+  });
+}
+
+function updateThemeIcon() {
+  const icon = document.querySelector('.theme-icon');
+  icon.textContent = state.darkMode ? '🌙' : '☀️';
+}
+
+function toggleAnimatedBg(enabled) {
+  state.animatedBg = enabled;
+  document.body.classList.toggle('bg-disabled', !enabled);
+  localStorage.setItem('animatedBg', enabled);
+}
+
+function initAnimatedBgToggle() {
+  const toggle = document.getElementById('animatedBgToggle');
+  toggle.addEventListener('change', (e) => {
+    toggleAnimatedBg(e.target.checked);
+  });
+}
+
+function initFormatToggle() {
+  const toggle = document.getElementById('formatToggle');
+  toggle.addEventListener('change', (e) => {
+    state.use24Hour = e.target.checked;
+    localStorage.setItem('use24Hour', state.use24Hour);
+    updateClocks();
+  });
+}
+
+function updateWorldClocks() {
+  const items = document.querySelectorAll('.world-clock-item');
+  items.forEach(item => {
+    const timezone = item.dataset.timezone;
+    const time = new Date().toLocaleTimeString('en-US', {
+      timeZone: timezone,
+      hour12: !state.use24Hour,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    item.querySelector('.world-time').textContent = time;
+  });
+}
+
+function setAlarm() {
+  const timeInput = document.getElementById('alarmTime');
+  const time = timeInput.value;
+  
+  if (!time) {
+    alert('Please select a time');
+    return;
+  }
+  
+  const alarm = {
+    id: Date.now(),
+    time: time,
+    enabled: true
+  };
+  
+  state.alarms.push(alarm);
+  renderAlarms();
+  timeInput.value = '';
+  localStorage.setItem('alarms', JSON.stringify(state.alarms));
+}
+
+function deleteAlarm(id) {
+  state.alarms = state.alarms.filter(alarm => alarm.id !== id);
+  renderAlarms();
+  localStorage.setItem('alarms', JSON.stringify(state.alarms));
+}
+
+function renderAlarms() {
+  const alarmList = document.getElementById('alarmList');
+  alarmList.innerHTML = '';
+  
+  state.alarms.forEach(alarm => {
+    const div = document.createElement('div');
+    div.className = 'alarm-item';
+    div.innerHTML = `
+      <div class="alarm-time">${alarm.time}</div>
+      <div class="alarm-status">${alarm.enabled ? 'Enabled' : 'Disabled'}</div>
+      <button class="delete-alarm" onclick="deleteAlarm(${alarm.id})">Delete</button>
+    `;
+    alarmList.appendChild(div);
+  });
+}
+
+function checkAlarms(hours, minutes) {
+  const currentTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  
+  state.alarms.forEach(alarm => {
+    if (alarm.enabled && alarm.time === currentTime) {
+      triggerAlarm(alarm);
+    }
+  });
+}
+
+function triggerAlarm(alarm) {
+  playAlarmSound();
+  alert(`⏲️ ALARM! It's ${alarm.time}`);
+}
+
+function playAlarmSound() {
+  try {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = 800;
+    oscillator.type = 'sine';
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.5);
+  } catch (e) {
+    console.log('Audio API not available');
+  }
+}
+
+function initAlarmFeature() {
+  document.getElementById('setAlarmBtn').addEventListener('click', setAlarm);
+  
+  // Load alarms from localStorage
+  const saved = localStorage.getItem('alarms');
+  if (saved) {
+    state.alarms = JSON.parse(saved);
+    renderAlarms();
+  }
+}
+
+function toggleStopwatch() {
+  const btn = document.getElementById('startStopBtn');
+  state.stopwatchRunning = !state.stopwatchRunning;
+  btn.textContent = state.stopwatchRunning ? 'Stop' : 'Start';
+}
+
+function resetStopwatch() {
+  state.stopwatchRunning = false;
+  state.stopwatchTime = 0;
+  document.getElementById('stopwatchDisplay').textContent = '00:00:00';
+  document.getElementById('startStopBtn').textContent = 'Start';
+}
+
+function updateStopwatch() {
+  if (state.stopwatchRunning) {
+    state.stopwatchTime += 100;
+  }
+  
+  const totalSeconds = Math.floor(state.stopwatchTime / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  
+  const display = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  document.getElementById('stopwatchDisplay').textContent = display;
+}
+
+function initStopwatch() {
+  document.getElementById('startStopBtn').addEventListener('click', toggleStopwatch);
+  document.getElementById('resetStopwatchBtn').addEventListener('click', resetStopwatch);
+}
+
+function startTimer() {
+  if (state.timerRunning) return;
+  
+  const minutes = parseInt(document.getElementById('minutesInput').value) || 0;
+  const seconds = parseInt(document.getElementById('secondsInput').value) || 0;
+  
+  if (minutes === 0 && seconds === 0) {
+    alert('Please enter a time');
+    return;
+  }
+  
+  state.timerTime = (minutes * 60 + seconds) * 1000;
+  state.timerRunning = true;
+  document.getElementById('startTimerBtn').textContent = 'Stop';
+}
+
+function stopTimer() {
+  state.timerRunning = false;
+  document.getElementById('startTimerBtn').textContent = 'Start';
+}
+
+function updateTimer() {
+  if (state.timerRunning) {
+    state.timerTime -= 100;
+    
+    if (state.timerTime <= 0) {
+      state.timerRunning = false;
+      state.timerTime = 0;
+      playAlarmSound();
+      alert('⏳ Timer finished!');
+      document.getElementById('startTimerBtn').textContent = 'Start';
+    }
+  }
+  
+  const totalSeconds = Math.floor(state.timerTime / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  
+  const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  document.getElementById('timerDisplay').textContent = display;
+}
+
+function initTimer() {
+  const btn = document.getElementById('startTimerBtn');
+  btn.addEventListener('click', () => {
+    if (state.timerRunning) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  });
+}
+
+function initFeatureTabs() {
+  const tabs = document.querySelectorAll('.feature-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const feature = tab.dataset.feature;
+      
+      // Remove active from all tabs and contents
+      tabs.forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.feature-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Add active to clicked tab and corresponding content
+      tab.classList.add('active');
+      document.querySelector(`#${feature}Content`).classList.add('active');
+    });
+  });
+}
+
+function initHamburgerMenu() {
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('active');
+    navLinks.classList.toggle('active');
+  });
+  
+  // Close menu when clicking on a link
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navLinks.classList.remove('active');
+    });
+  });
+}
+
+function loadSettings() {
+  // Load clock preference
+  const savedClock = localStorage.getItem('lastClock');
+  if (savedClock) {
+    switchClock(savedClock);
+  }
+  
+  // Load dark mode preference
+  const darkMode = localStorage.getItem('darkMode');
+  if (darkMode !== null) {
+    state.darkMode = darkMode === 'true';
+    document.getElementById('darkModeToggle').checked = state.darkMode;
+    toggleDarkMode(state.darkMode);
+  }
+  
+  // Load animated bg preference
+  const animatedBg = localStorage.getItem('animatedBg');
+  if (animatedBg !== null) {
+    state.animatedBg = animatedBg === 'true';
+    document.getElementById('animatedBgToggle').checked = state.animatedBg;
+    toggleAnimatedBg(state.animatedBg);
+  }
+  
+  // Load 24h format preference
+  const use24Hour = localStorage.getItem('use24Hour');
+  if (use24Hour !== null) {
+    state.use24Hour = use24Hour === 'true';
+    document.getElementById('formatToggle').checked = state.use24Hour;
+  }
+  
+  // Load theme color
+  const themeColor = localStorage.getItem('themeColor');
+  if (themeColor) {
+    changeThemeColor(themeColor);
+  }
+  
+  // Update theme icon
+  updateThemeIcon();
+}
+
+function initApp() {
+  // Load saved settings first
+  loadSettings();
+  
+  // Initialize all features
+  initClockNavigation();
+  initColorButtons();
+  initDarkModeToggle();
+  initAnimatedBgToggle();
+  initFormatToggle();
+  initAlarmFeature();
+  initStopwatch();
+  initTimer();
+  initFeatureTabs();
+  initHamburgerMenu();
+  
+  // Start update loops
+  updateClocks(); // Initial update
+  setInterval(updateClocks, 1000);
+  setInterval(updateStopwatch, 100);
+  setInterval(updateTimer, 100);
+}
+
+
+document.addEventListener('DOMContentLoaded', initApp);
+
+
+</script>
+</body>
+</html>
